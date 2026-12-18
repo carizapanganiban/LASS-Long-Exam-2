@@ -2,9 +2,11 @@
 
 ```
 vectors-ops/
-├── index.html        # all views, error modals, media slots
+├── index.html        # HOME page (title + launchers, opens calculator in a new tab)
+├── calculator.html   # all 5 operations (mode chosen by URL hash)
+├── decor.js          # doodles + toggle (shared)
 ├── styles.css        # theme, brackets, pills, modals, doodles
-├── script.js         # navigation, math, validation, decorations
+├── script.js         # calculator logic
 ├── README.md
 └── assets/
     ├── error-unequal.png   # placeholder: unequal lengths modal

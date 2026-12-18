@@ -2,26 +2,31 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const MIN_ROWS = 1, MAX_ROWS = 8;
+const MIN_ROWS = 1, MAX_ROWS = 8, MAX_VECS = 6, NAMES = 'ABCDEF';
+const V = id => document.getElementById(id);
 const SYM = { add: '+', sub: '−', dot: '·', had: '⊙' };
-const OPS = [['add', 'Addition', '+'], ['sub', 'Subtraction', '−'],
-  ['dot', 'Multiplication', '· Dot product'], ['had', 'Multiplication', '⊙ Element-wise (Hadamard)']];
+const OPT_OPS = [['add', '+ Add'], ['sub', '− Subtract'], ['dot', '· Dot product'], ['had', '⊙ Hadamard']];
+const OPT_NOPS = ['+', '−', '×'];
 const fmt = n => { const r = Math.round(n * 1e8) / 1e8; return Object.is(r, -0) ? '0' : String(r); };
 const paren = n => (n < 0 ? `(${fmt(n)})` : fmt(n));
-const V = id => document.getElementById(id);
+const cellText = v => (v === '' ? '' : fmt(v));
 
-/* ---------- Views (switch ONLY via Home buttons / Back button) ---------- */
-function showView(key) {
-  document.body.dataset.view = key;
-  $$('.view').forEach(v => (v.hidden = v.id !== 'view-' + key));
-  $$('#sidebar li').forEach(li => {
-    const on = li.dataset.mode === key;
-    li.classList.toggle('on', on);
-    on ? li.setAttribute('aria-current', 'page') : li.removeAttribute('aria-current');
-  });
-  window.scrollTo(0, 0);
-  $('#view-' + key).focus({ preventScroll: true });
-}
+/* Each page opens ONE mode, chosen by the URL hash: calculator.html#basic, #scalar, #scalarops, #norm, #normops */
+const MODES = {
+  basic:     { title: 'Basic Operations', min: 2, start: 2, gap: 'ops', equal: true, kind: 'vec',
+               legend: '· Dot product gives one number. ⊙ Hadamard multiplies matching entries. · and ⊙ are done before + and −. All vectors need the same number of rows.' },
+  scalar:    { title: 'Scalar Multiplication', min: 1, start: 1, scalar: true, kind: 'vec',
+               legend: 'Each vector has its own scalar. Press the Vectors arrows to scale more vectors at once.' },
+  scalarops: { title: 'Scalar Multiplication with Basic Operations', min: 2, start: 2, scalar: true, gap: 'ops', equal: true, kind: 'vec',
+               legend: 'Each scalar multiplies its vector first. · and ⊙ are done before + and −. All vectors need the same number of rows.' },
+  norm:      { title: 'Vector Norms', min: 1, start: 1, formula: true, kind: 'scalar',
+               legend: 'Add vectors to get several norms at once.' },
+  normops:   { title: 'Vector Norms with Basic Operations', min: 2, start: 3, norm: true, gap: 'nops', formula: true, kind: 'scalar',
+               legend: '× is done before + and −. These vectors may have different numbers of rows.' }
+};
+const key = MODES[location.hash.slice(1)] ? location.hash.slice(1) : 'basic';
+const M = MODES[key];
+const hosts = [], gaps = [];
 
 /* ---------- Vector editor ---------- */
 function setRows(host, n) {
@@ -84,19 +89,16 @@ function gate(list, lens) {
 }
 
 /* ---------- Answer rendering ---------- */
-const answerHTML = (inner) => `<div class="answer-inner">${inner}</div>`;
-const bracketOf = arr => `<div class="bracket"><div class="cells">${arr.map(v => `<span class="pillout">${v}</span>`).join('')}</div></div>`;
-function showVec(el, arr, steps, note) {
-  el.innerHTML = answerHTML(bracketOf(arr.map(fmt)) + (steps ? `<div class="steps">${steps}</div>` : '') + (note ? `<div class="note">${note}</div>` : ''));
-  el.scrollLeft = 0; pulse();
+const bracketOf = arr => `<div class="bracket"><div class="cells">${arr.map(v => `<span class="pillout">${cellText(v)}</span>`).join('')}</div></div>`;
+const itemHTML = it => `<div class="ans-item">${it.label ? `<div class="ans-label">${it.label}</div>` : ''}` +
+  (it.vec ? bracketOf(it.vec) : `<span class="pillout big">${it.val == null ? '' : fmt(it.val)}</span>`) +
+  (it.steps ? `<div class="steps">${it.steps}</div>` : '') + `</div>`;
+function showItems(el, items, note, quiet) {
+  el.innerHTML = `<div class="answer-inner"><div class="ans-row">${items.map(itemHTML).join('')}</div>${note ? `<div class="note">${note}</div>` : ''}</div>`;
+  el.scrollLeft = 0; if (!quiet && window.pulse) window.pulse();
 }
-function showScalar(el, val, steps, note) {
-  el.innerHTML = answerHTML(`<span class="pillout big">${val === null ? '' : fmt(val)}</span>` + (steps ? `<div class="steps">${steps}</div>` : '') + (note ? `<div class="note">${note}</div>` : ''));
-  el.scrollLeft = 0; if (val !== null) pulse();
-}
-const showMsg = (el, msg) => { el.innerHTML = answerHTML(`<div class="note warn">${msg}</div>`); };
-function resetAnswer(el) { el.dataset.kind === 'vec' ? showVec(el, ['', '', ''].map(() => ''), '') : showScalar(el, null, ''); }
-const render = (el, r) => (r.vec ? showVec(el, r.vec, r.steps) : showScalar(el, r.val, r.steps));
+const showMsg = (el, msg) => { el.innerHTML = `<div class="answer-inner"><div class="note warn">${msg}</div></div>`; };
+const resetAnswer = () => showItems(V('answer'), [M.kind === 'vec' ? { vec: ['', '', ''] } : { val: null }], '', true);
 const fail = (el, g) => { if (g.msg) showMsg(el, g.msg); };
 
 /* ---------- Math ---------- */
@@ -117,105 +119,106 @@ function evalExpr(nums, ops) { // × is done before + and −
   return o.reduce((r, op, i) => (op === '+' ? r + n[i + 1] : r - n[i + 1]), n[0]);
 }
 
-/* ---------- Mode runners ---------- */
-const RUN = {
-  basic() {
-    const a = fields(V('basic-a')), b = fields(V('basic-b')), ans = V('basic-ans');
-    const g = gate([...a, ...b], [a.length, b.length]); if (!g.ok) return fail(ans, g);
-    render(ans, combine($('input[name=op-basic]:checked').value, g.nums.slice(0, a.length), g.nums.slice(a.length)));
-  },
-  scalar() {
-    const s = scalarField(V('sc-v')), v = fields(V('sc-v')), ans = V('sc-ans');
-    const g = gate([s, ...v]); if (!g.ok) return fail(ans, g);
-    const k = g.nums[0];
-    showVec(ans, g.nums.slice(1).map(x => k * x), `${fmt(k)} × each entry`);
-  },
-  scalarops() {
-    const sa = scalarField(V('so-a')), a = fields(V('so-a')), sb = scalarField(V('so-b')), b = fields(V('so-b')), ans = V('so-ans');
-    const g = gate([sa, ...a, sb, ...b], [a.length, b.length]); if (!g.ok) return fail(ans, g);
-    const ka = g.nums[0], A = g.nums.slice(1, 1 + a.length).map(x => ka * x);
-    const kb = g.nums[1 + a.length], B = g.nums.slice(2 + a.length).map(x => kb * x);
-    render(ans, combine($('input[name=op-scalarops]:checked').value, A, B, `${fmt(ka)}A`, `${fmt(kb)}B`));
-  },
-  norm() {
-    const f = fields(V('n-v')), ans = V('n-ans');
-    const g = gate(f); if (!g.ok) return fail(ans, g);
-    showScalar(ans, norm(g.nums).n, normSteps(g.nums), dimNote([f.length]));
-  },
-  normops() {
-    const count = Number(V('vcount').textContent);
-    const hosts = ['no-a', 'no-b', 'no-c'].slice(0, count).map(V), ans = V('no-ans');
-    const fs = hosts.map(fields), g = gate(fs.flat()); if (!g.ok) return fail(ans, g);
-    let at = 0; const vecs = fs.map(f => g.nums.slice(at, (at += f.length)));
-    const norms = vecs.map(v => norm(v).n);
-    hosts.forEach((h, i) => { $('.normpill', h).textContent = `‖${'ABC'[i]}‖ = ${fmt(norms[i])}`; });
-    const ops = [V('nop1').value, V('nop2').value].slice(0, count - 1);
-    const result = evalExpr(norms, ops);
-    const expr = norms.map((n, i) => fmt(n) + (ops[i] ? ` ${ops[i]} ` : '')).join('');
-    const names = norms.map((_, i) => `‖${'ABC'[i]}‖` + (ops[i] ? ` ${ops[i]} ` : '')).join('');
-    showScalar(ans, result, `${names} = ${expr} = ${fmt(result)}` + (ops.includes('×') ? ' (× before + / −)' : ''), dimNote(fs.map(f => f.length)));
-  }
-};
-
-/* ---------- Decorations (outer margins only, pointer-events:none) ---------- */
-const SVG = {
-  cursor: '<svg viewBox="0 0 24 24"><path d="M4 3l14 8-6 2 4 7-3 1.5-4-7-5 4z"/></svg>',
-  floppy: '<svg viewBox="0 0 24 24"><path d="M3 3h15l3 3v15H3z"/><path d="M7 3v6h9V3M7 21v-7h10v7"/></svg>',
-  win: '<svg viewBox="0 0 30 22"><rect x="1" y="1" width="28" height="20" rx="2"/><path d="M1 6h28M5 3.5h2M9 3.5h2"/></svg>'
-};
-const DECOR = [ // cls, content, css position, size, depth, delay
-  ['g', '∑', 'right:16px;top:14%', 34, 1, 0], ['g', '‖v‖', 'right:12px;top:27%', 18, 1.4, 1],
-  ['g', '×', 'right:26px;top:40%', 38, .8, 2], ['g', '[ ]', 'right:14px;top:54%', 26, 1.2, 3],
-  ['g', SVG.cursor, 'right:24px;top:67%', 28, 1.5, 1], ['g', '0101', 'right:10px;top:80%', 15, 1, 2],
-  ['b', SVG.win, 'left:34%;bottom:8px', 32, .9, 1], ['b', '1 0 1 1', 'right:34%;bottom:12px', 15, 1.1, 3],
-  ['b', '▪ ▫ ▪', 'left:58%;bottom:10px', 16, 1.3, 0],
-  ['sb', '√', 'left:28px;bottom:7%', 34, 1, 0], ['sb', SVG.floppy, 'left:118px;bottom:15%', 30, 1.3, 2],
-  ['sb', '⁝⁝', 'left:54px;bottom:24%', 20, .8, 1]
-];
-function buildDecor() {
-  const layer = V('decor');
-  DECOR.forEach(([cls, html, pos, s, z, dl]) => {
-    const d = document.createElement('div');
-    d.className = 'd ' + cls; d.style.cssText = `${pos};--s:${s}px;--z:${z};--dl:-${dl}s`;
-    d.innerHTML = `<span>${html}</span>`; layer.append(d);
-  });
-  addEventListener('pointermove', e => {
-    layer.style.setProperty('--mx', (e.clientX / innerWidth - .5) * 2);
-    layer.style.setProperty('--my', (e.clientY / innerHeight - .5) * 2);
-  }, { passive: true });
-  const btn = V('decorToggle');
-  const apply = on => { document.body.classList.toggle('no-decor', !on); btn.textContent = 'Doodles: ' + (on ? 'on' : 'off'); btn.setAttribute('aria-pressed', on); };
-  let on = true; try { on = localStorage.getItem('doodles') !== 'off'; } catch (_) {}
-  apply(on);
-  btn.addEventListener('click', () => { on = !on; apply(on); try { localStorage.setItem('doodles', on ? 'on' : 'off'); } catch (_) {} });
+/* Chain of vectors/numbers: · and ⊙ first, then + and −, left to right */
+function apply(op, X, Y) {
+  if (!!X.vec !== !!Y.vec) throw new Error('A dot product gives one number, so it can’t be combined with a vector in the same chain. Use ⊙, or keep + / − between items of the same kind.');
+  if (X.vec) return combine(op, X.vec, Y.vec, X.name, Y.name);
+  const a = X.val, b = Y.val, val = op === 'add' ? a + b : op === 'sub' ? a - b : a * b;
+  return { val, steps: `${fmt(a)} ${SYM[op]} ${fmt(b)} = ${fmt(val)}` };
 }
-let pulseT; function pulse() { document.body.classList.add('pulse'); clearTimeout(pulseT); pulseT = setTimeout(() => document.body.classList.remove('pulse'), 700); }
+function evalChain(items, ops) {
+  try {
+    const st = [items[0]], rest = [];
+    ops.forEach((op, i) => {
+      const nx = items[i + 1];
+      if (op === 'dot' || op === 'had') { const p = st[st.length - 1], r = apply(op, p, nx); r.name = `(${p.name} ${SYM[op]} ${nx.name})`; st[st.length - 1] = r; }
+      else { rest.push(op); st.push(nx); }
+    });
+    let acc = st[0];
+    rest.forEach((op, i) => { const nx = st[i + 1], r = apply(op, acc, nx); r.name = `(${acc.name} ${SYM[op]} ${nx.name})`; acc = r; });
+    if (items.length > 2) acc.steps = items.map((it, i) => it.name + (ops[i] ? ` ${SYM[ops[i]]} ` : '')).join('') + '  (· and ⊙ first, then + and −)';
+    return acc;
+  } catch (e) { return { error: e.message }; }
+}
+
+/* ---------- Vectors stepper & layout ---------- */
+function addVector() {
+  const i = hosts.length, h = document.createElement('div');
+  h.dataset.vec = ''; h.dataset.label = 'Vector ' + NAMES[i];
+  if (M.scalar) h.dataset.scalar = ''; if (M.norm) h.dataset.norm = '';
+  buildVec(h); hosts.push(h);
+  if (M.gap && i > 0) {
+    const s = document.createElement('select');
+    s.className = 'pill-select' + (M.gap === 'ops' ? ' wide' : '');
+    s.setAttribute('aria-label', `Operation between Vector ${NAMES[i - 1]} and Vector ${NAMES[i]}`);
+    s.innerHTML = M.gap === 'ops' ? OPT_OPS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('') : OPT_NOPS.map(o => `<option>${o}</option>`).join('');
+    if (M.gap === 'nops' && i === 2) s.value = '×';
+    gaps.push(s);
+  }
+}
+function layout() {
+  const nodes = [];
+  hosts.forEach((h, i) => { if (i && gaps[i - 1]) nodes.push(gaps[i - 1]); nodes.push(h); });
+  nodes.push(eqEl, ansWrap); V('workspace').replaceChildren(...nodes); // moving nodes keeps typed values
+  V('vcount').textContent = hosts.length;
+  V('vup').disabled = hosts.length >= MAX_VECS; V('vdown').disabled = hosts.length <= M.min;
+}
+function setCount(n) {
+  n = Math.max(M.min, Math.min(MAX_VECS, n));
+  while (hosts.length < n) addVector();
+  while (hosts.length > n) { hosts.pop(); if (gaps.length > Math.max(0, hosts.length - 1)) gaps.pop(); }
+  layout(); resetAnswer();
+}
+
+/* ---------- Calculate ---------- */
+function run() {
+  const ans = V('answer');
+  const fs = hosts.map(fields), ss = M.scalar ? hosts.map(scalarField) : [];
+  const list = []; hosts.forEach((_, i) => { if (M.scalar) list.push(ss[i]); list.push(...fs[i]); });
+  const g = gate(list, M.equal ? fs.map(f => f.length) : null);
+  if (!g.ok) return fail(ans, g);
+  let at = 0;
+  const data = hosts.map((_, i) => { const k = M.scalar ? g.nums[at++] : 1; const v = g.nums.slice(at, at + fs[i].length); at += fs[i].length; return { k, v }; });
+  const nm = i => 'Vector ' + NAMES[i];
+  if (key === 'scalar') return showItems(ans, data.map((d, i) => ({ label: nm(i), vec: d.v.map(x => d.k * x), steps: `${fmt(d.k)} × each entry` })));
+  if (key === 'norm') return showItems(ans, data.map((d, i) => ({ label: nm(i), val: norm(d.v).n, steps: normSteps(d.v) })), dimNote(data.map(d => d.v.length)));
+  if (key === 'normops') {
+    const norms = data.map(d => norm(d.v).n), ops = gaps.map(s => s.value);
+    hosts.forEach((h, i) => { $('.normpill', h).textContent = `‖${NAMES[i]}‖ = ${fmt(norms[i])}`; });
+    const result = evalExpr(norms, ops);
+    const names = norms.map((_, i) => `‖${NAMES[i]}‖` + (ops[i] ? ` ${ops[i]} ` : '')).join('');
+    const expr = norms.map((n, i) => fmt(n) + (ops[i] ? ` ${ops[i]} ` : '')).join('');
+    return showItems(ans, [{ val: result, steps: `${names} = ${expr} = ${fmt(result)}` + (ops.includes('×') ? ' (× before + / −)' : '') }], dimNote(data.map(d => d.v.length)));
+  }
+  // basic & scalarops
+  const items = data.map((d, i) => ({ name: key === 'scalarops' ? `${fmt(d.k)}${NAMES[i]}` : NAMES[i], vec: d.v.map(x => d.k * x) }));
+  const r = evalChain(items, gaps.map(s => s.value));
+  if (r.error) return showMsg(ans, r.error);
+  showItems(ans, [r]);
+}
 
 /* ---------- Init ---------- */
+let eqEl, ansWrap;
 function init() {
-  $$('[data-vec]').forEach(buildVec);
-  $$('.opbar').forEach(bar => {
-    const name = bar.dataset.name;
-    bar.insertAdjacentHTML('beforeend', OPS.map(([v, t, s], i) =>
-      `<label><input type="radio" name="op-${name}" value="${v}"${i ? '' : ' checked'}><span>${t} (${s})</span></label>`).join(''));
-    bar.addEventListener('change', () => { V(name + '-sym').textContent = SYM[$('input:checked', bar).value]; });
-  });
-  $$('.answer').forEach(resetAnswer);
-  $$('[data-home]').forEach(b => (b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 18v-3a4 4 0 0 0-4-4H5"/><path d="M9 6l-4 5 4 5"/></svg>'));
-  $$('[data-go]').forEach(b => b.addEventListener('click', () => showView(b.dataset.go)));
-  $$('[data-home]').forEach(b => b.addEventListener('click', () => showView('home')));
-  $$('[data-calc]').forEach(b => b.addEventListener('click', () => RUN[b.dataset.calc]()));
+  eqEl = $('#workspace .eq'); ansWrap = $('#workspace .answer-wrap');
+  document.title = M.title + ' | Vectors Operations';
+  V('modeTitle').textContent = M.title; V('formula').hidden = !M.formula; V('legend').textContent = M.legend;
+  $$('#sidebar li').forEach(li => { const on = li.dataset.mode === key; li.classList.toggle('on', on); if (on) li.setAttribute('aria-current', 'page'); });
+  V('homeBtn').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 18v-3a4 4 0 0 0-4-4H5"/><path d="M9 6l-4 5 4 5"/></svg>';
+  // Home/Back: closes this tab (returns to the home tab); if the browser refuses, go to index.html
+  V('homeBtn').addEventListener('click', () => { window.close(); setTimeout(() => { location.href = 'index.html'; }, 200); });
+  V('calc').addEventListener('click', run);
+  V('vup').addEventListener('click', () => setCount(hosts.length + 1));
+  V('vdown').addEventListener('click', () => setCount(hosts.length - 1));
   document.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('cell')) $('[data-calc]', e.target.closest('.view')).click();
+    if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('cell')) run();
     if (e.key === 'Escape') closeModals();
     if (e.key === 'Tab' && $('.modal:not([hidden])')) { e.preventDefault(); $('.modal:not([hidden]) [data-close]').focus(); }
   });
   $$('[data-close]').forEach(b => b.addEventListener('click', closeModals));
   $$('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModals(); }));
-  const setCount = n => { n = Math.max(2, Math.min(3, n)); V('vcount').textContent = n; V('view-normops').classList.toggle('two', n === 2); };
-  V('vup').addEventListener('click', () => setCount(Number(V('vcount').textContent) + 1));
-  V('vdown').addEventListener('click', () => setCount(Number(V('vcount').textContent) - 1));
-  buildDecor(); showView('home');
+  addEventListener('hashchange', () => location.reload());
+  setCount(M.start); V('view').focus({ preventScroll: true });
 }
 document.addEventListener('DOMContentLoaded', init);
 })();

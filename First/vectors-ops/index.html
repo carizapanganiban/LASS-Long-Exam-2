@@ -10,12 +10,9 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body data-view="home">
-
-<!-- Decorative layer: built by script.js, pointer-events:none, outer margins only -->
 <div id="decor" aria-hidden="true"></div>
 <button type="button" id="decorToggle" class="toggle" aria-pressed="true">Doodles: on</button>
-
-<!-- Sidebar: INDICATOR ONLY (non-clickable). Use the Home/Back button to switch operations. -->
+<!-- Sidebar: indicator only. On the home page nothing is highlighted. -->
 <aside class="sidebar" id="sidebar" aria-label="Current operation (indicator only)">
   <ul>
     <li data-mode="basic" aria-disabled="true">Basic Operations</li>
@@ -25,10 +22,8 @@
     <li data-mode="normops" aria-disabled="true">Vector Norms with Basic Operations</li>
   </ul>
 </aside>
-
 <main>
-  <header class="topbar"><h1>Linear Algebra: Vectors Operations</h1></header>
-
+  <!-- Each launcher opens the calculator page in a NEW TAB. To open in the same tab, delete target="_blank". -->
   <!-- HOME -->
   <section class="view home" id="view-home" tabindex="-1">
     <div class="window">
@@ -40,11 +35,11 @@
              <ul class="members"><li>Member One</li><li>Member Two</li></ul> -->
         <h2 class="hero">LINEAR ALGEBRA: VECTORS OPERATIONS</h2>
         <nav class="launchers" aria-label="Choose an operation">
-          <button type="button" class="launch" data-go="basic">Basic Operations</button>
-          <button type="button" class="launch" data-go="scalar">Scalar Multiplication</button>
-          <button type="button" class="launch" data-go="scalarops">Scalar Multiplication with Basic Operations</button>
-          <button type="button" class="launch" data-go="norm">Vector Norms</button>
-          <button type="button" class="launch" data-go="normops">Vector Norms with Basic Operations</button>
+          <a class="launch" href="calculator.html#basic" target="_blank">Basic Operations</a>
+          <a class="launch" href="calculator.html#scalar" target="_blank">Scalar Multiplication</a>
+          <a class="launch" href="calculator.html#scalarops" target="_blank">Scalar Multiplication with Basic Operations</a>
+          <a class="launch" href="calculator.html#norm" target="_blank">Vector Norms</a>
+          <a class="launch" href="calculator.html#normops" target="_blank">Vector Norms with Basic Operations</a>
         </nav>
         <div class="quarter" aria-hidden="true"></div>
         <svg class="pyramid" viewBox="0 0 120 120" aria-hidden="true"><polygon points="60,4 8,92 70,112" fill="#9fcbe6" stroke="#222" stroke-width="2"/><polygon points="60,4 70,112 114,84" fill="#c7e6f7" stroke="#222" stroke-width="2"/><polyline points="8,92 52,78 114,84" fill="none" stroke="#222" stroke-dasharray="4 3"/></svg>
@@ -52,112 +47,7 @@
     </div>
   </section>
 
-  <!-- 1. BASIC OPERATIONS -->
-  <section class="view" id="view-basic" hidden tabindex="-1">
-    <h2 class="sr-only">Basic Operations</h2>
-    <fieldset class="opbar" data-name="basic"><legend>Operation</legend></fieldset>
-    <div class="workspace">
-      <div data-vec id="basic-a" data-label="Vector A"></div>
-      <div class="sym" id="basic-sym">+</div>
-      <div data-vec id="basic-b" data-label="Vector B"></div>
-      <div class="eq">=</div>
-      <div class="answer-wrap"><h3 class="alabel">ANSWER</h3><p class="swipe-hint">Swipe to see the full answer &#10230;</p>
-        <div class="answer" id="basic-ans" data-kind="vec" tabindex="0" role="region" aria-label="Answer (scrollable)" aria-live="polite"></div></div>
-    </div>
-    <div class="actions"><button type="button" class="calc" data-calc="basic">CALCULATE!</button><button type="button" class="home-btn" data-home aria-label="Back to home"></button></div>
-  </section>
-
-  <!-- 2. SCALAR MULTIPLICATION -->
-  <section class="view" id="view-scalar" hidden tabindex="-1">
-    <h2 class="sr-only">Scalar Multiplication</h2>
-    <div class="workspace">
-      <div data-vec id="sc-v" data-label="" data-scalar></div>
-      <div class="eq">=</div>
-      <div class="answer-wrap"><h3 class="alabel">ANSWER</h3><p class="swipe-hint">Swipe to see the full answer &#10230;</p>
-        <div class="answer" id="sc-ans" data-kind="vec" tabindex="0" role="region" aria-label="Answer (scrollable)" aria-live="polite"></div></div>
-    </div>
-    <div class="actions"><button type="button" class="calc" data-calc="scalar">CALCULATE!</button><button type="button" class="home-btn" data-home aria-label="Back to home"></button></div>
-  </section>
-
-  <!-- 3. SCALAR MULTIPLICATION WITH BASIC OPERATIONS -->
-  <section class="view" id="view-scalarops" hidden tabindex="-1">
-    <h2 class="sr-only">Scalar Multiplication with Basic Operations</h2>
-    <fieldset class="opbar" data-name="scalarops"><legend>Operation</legend></fieldset>
-    <div class="workspace">
-      <div data-vec id="so-a" data-label="Vector A" data-scalar></div>
-      <div class="sym" id="scalarops-sym">+</div>
-      <div data-vec id="so-b" data-label="Vector B" data-scalar></div>
-      <div class="eq">=</div>
-      <div class="answer-wrap"><h3 class="alabel">ANSWER</h3><p class="swipe-hint">Swipe to see the full answer &#10230;</p>
-        <div class="answer" id="so-ans" data-kind="vec" tabindex="0" role="region" aria-label="Answer (scrollable)" aria-live="polite"></div></div>
-    </div>
-    <div class="actions"><button type="button" class="calc" data-calc="scalarops">CALCULATE!</button><button type="button" class="home-btn" data-home aria-label="Back to home"></button></div>
-  </section>
-
-  <!-- 4. VECTOR NORMS -->
-  <section class="view" id="view-norm" hidden tabindex="-1">
-    <h2 class="sr-only">Vector Norms</h2>
-    <p class="formula"><span>Formula:</span> <b>&#8214;v&#8214; = &radic;(v<sub>x</sub><sup>2</sup> + v<sub>y</sub><sup>2</sup> + v<sub>z</sub><sup>2</sup>)</b></p>
-    <div class="workspace">
-      <div data-vec id="n-v" data-label=""></div>
-      <div class="answer-wrap"><h3 class="alabel">ANSWER</h3><p class="swipe-hint">Swipe to see the full answer &#10230;</p>
-        <div class="answer" id="n-ans" data-kind="scalar" tabindex="0" role="region" aria-label="Answer (scrollable)" aria-live="polite"></div></div>
-    </div>
-    <div class="actions"><button type="button" class="calc" data-calc="norm">CALCULATE!</button><button type="button" class="home-btn" data-home aria-label="Back to home"></button></div>
-  </section>
-
-  <!-- 5. VECTOR NORMS WITH BASIC OPERATIONS -->
-  <section class="view" id="view-normops" hidden tabindex="-1">
-    <h2 class="sr-only">Vector Norms with Basic Operations</h2>
-    <div class="nrow">
-      <div class="stepper"><span>Vectors</span><output id="vcount">3</output>
-        <div class="arrows"><button type="button" id="vup" aria-label="More vectors">&#8963;</button><button type="button" id="vdown" aria-label="Fewer vectors">&#8964;</button></div></div>
-      <p class="formula"><span>Formula:</span> <b>&#8214;v&#8214; = &radic;(v<sub>x</sub><sup>2</sup> + v<sub>y</sub><sup>2</sup> + v<sub>z</sub><sup>2</sup>)</b></p>
-    </div>
-    <div class="workspace">
-      <div data-vec id="no-a" data-label="Vector A" data-norm></div>
-      <select class="pill-select" id="nop1" aria-label="Operation between norm of A and norm of B"><option>+</option><option>−</option><option>×</option></select>
-      <div data-vec id="no-b" data-label="Vector B" data-norm></div>
-      <select class="pill-select only3" id="nop2" aria-label="Operation between norm of B and norm of C"><option>×</option><option>+</option><option>−</option></select>
-      <div data-vec class="only3" id="no-c" data-label="Vector C" data-norm></div>
-      <div class="eq">=</div>
-      <div class="answer-wrap"><h3 class="alabel">ANSWER</h3><p class="swipe-hint">Swipe to see the full answer &#10230;</p>
-        <div class="answer" id="no-ans" data-kind="scalar" tabindex="0" role="region" aria-label="Answer (scrollable)" aria-live="polite"></div></div>
-    </div>
-    <div class="actions"><button type="button" class="calc" data-calc="normops">CALCULATE!</button><button type="button" class="home-btn" data-home aria-label="Back to home"></button></div>
-  </section>
 </main>
-
-<!-- ERROR MODAL 1: unequal lengths -->
-<div class="modal" id="modal-unequal" role="alertdialog" aria-modal="true" aria-labelledby="mu-t" aria-describedby="mu-m" hidden>
-  <div class="modal-card">
-    <h2 id="mu-t">Error!</h2><p class="oops">Ooops Ooops Ooops!</p>
-    <div class="media-slot">
-      <!-- SWAP MEDIA: replace error-pic/error-unequal.png, or replace the <img> below with e.g.
-           <video src="error-pic/error-unequal.mp4" autoplay loop muted playsinline></video> -->
-      <img src="error-pic/error-unequal.png" alt="Error illustration: vectors have different lengths">
-    </div>
-    <p class="msg" id="mu-m">Both vectors must have an equal number of element!</p>
-    <p class="sub">Hmm... let’s head back to basic vectors.</p>
-    <button type="button" class="back-pill" data-close>Back</button>
-  </div>
-</div>
-
-<!-- ERROR MODAL 2: empty input -->
-<div class="modal" id="modal-empty" role="alertdialog" aria-modal="true" aria-labelledby="me-t" aria-describedby="me-m" hidden>
-  <div class="modal-card">
-    <h2 id="me-t">Error!</h2><p class="oops">Ooops Ooops Ooops!</p>
-    <div class="media-slot">
-      <!-- SWAP MEDIA: replace error-pic/error-empty.png, or replace the <img> below with e.g.
-           <video src="error-pic/error-empty.mp4" autoplay loop muted playsinline></video> -->
-      <img src="error-pic/error-empty.png" alt="Error illustration: no input was given">
-    </div>
-    <p class="msg" id="me-m">There was no input!</p>
-    <p class="sub">Did Thanos erase it as well?</p>
-    <button type="button" class="back-pill" data-close>Back</button>
-  </div>
-</div>
-
-<script src="script.js"></script>
+<script src="decor.js"></script>
 </body>
 </html>
