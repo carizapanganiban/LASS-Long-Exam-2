@@ -4,8 +4,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const MIN_ROWS = 1, MAX_ROWS = 8, MAX_VECS = 6, NAMES = 'ABCDEF';
 const V = id => document.getElementById(id);
-const SYM = { add: '+', sub: '−', dot: '·', had: '⊙' };
-const OPT_OPS = [['add', '+ Add'], ['sub', '− Subtract'], ['dot', '· Dot product'], ['had', '⊙ Hadamard']];
+const SYM = { add: '+', sub: '−', dot: '·' };
+const OPT_OPS = [['add', '+ Add'], ['sub', '− Subtract'], ['dot', '· Dot product']];
 const OPT_NOPS = ['+', '−', '×'];
 const fmt = n => { const r = Math.round(n * 1e8) / 1e8; return Object.is(r, -0) ? '0' : String(r); };
 const paren = n => (n < 0 ? `(${fmt(n)})` : fmt(n));
@@ -14,11 +14,11 @@ const cellText = v => (v === '' ? '' : fmt(v));
 /* Each page opens ONE mode, chosen by the URL hash: calculator.html#basic, #scalar, #scalarops, #norm, #normops */
 const MODES = {
   basic:     { title: 'Basic Operations', min: 2, start: 2, gap: 'ops', equal: true, kind: 'vec',
-               legend: '· Dot product gives one number. ⊙ Hadamard multiplies matching entries. · and ⊙ are done before + and −. All vectors need the same number of rows.' },
+               legend: '· Dot product multiplies matching entries, then adds them into one number. · is done before + and −. All vectors need the same number of rows.' },
   scalar:    { title: 'Scalar Multiplication', min: 1, start: 1, scalar: true, kind: 'vec',
                legend: 'Each vector has its own scalar. Press the Vectors arrows to scale more vectors at once.' },
   scalarops: { title: 'Scalar Multiplication with Basic Operations', min: 2, start: 2, scalar: true, gap: 'ops', equal: true, kind: 'vec',
-               legend: 'Each scalar multiplies its vector first. · and ⊙ are done before + and −. All vectors need the same number of rows.' },
+               legend: 'Each scalar multiplies its vector first. · is done before + and −. All vectors need the same number of rows.' },
   norm:      { title: 'Vector Norms', min: 1, start: 1, formula: true, kind: 'scalar',
                legend: 'Add vectors to get several norms at once.' },
   normops:   { title: 'Vector Norms with Basic Operations', min: 2, start: 3, norm: true, gap: 'nops', formula: true, kind: 'scalar',
@@ -61,9 +61,32 @@ const scalarField = host => { const el = $('.scalar', host); return { el, raw: e
 
 /* ---------- Error modals (inputs are never touched, so Back preserves them) ---------- */
 let lastFocus = null;
+const lastPick = {};
+const FALLBACK = { unequal: [{ message: 'Both vectors must have an equal number of element!' }], empty: [{ message: 'There was no input!' }] };
+function pickVariant(kind) {
+  const list = ((window.ERROR_VARIANTS || {})[kind] || []).length ? window.ERROR_VARIANTS[kind] : FALLBACK[kind];
+  let i; do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && i === lastPick[kind]);
+  lastPick[kind] = i; return list[i];
+}
+function mediaEl(v) {
+  if (!v.media) return null;
+  const isVideo = /\.(mp4|webm|ogg)$/i.test(v.media);
+  const el = document.createElement(isVideo ? 'video' : 'img');
+  el.src = v.media;
+  if (isVideo) { el.autoplay = el.loop = el.muted = true; el.playsInline = true; el.play && el.play().catch(() => {}); }
+  else { el.alt = v.alt || ''; el.onerror = () => el.remove(); }
+  return el;
+}
 function openModal(kind) {
   lastFocus = document.activeElement;
-  const m = V('modal-' + kind); m.hidden = false; $('[data-close]', m).focus();
+  const v = pickVariant(kind), m = V('modal-' + kind);
+  $('.m-title', m).textContent = v.title || 'Error!';
+  $('.m-oops', m).textContent = v.oops || 'Ooops Ooops Ooops!';
+  $('.m-msg', m).textContent = v.message || '';
+  $('.m-sub', m).textContent = v.sub || '';
+  const slot = $('.m-media', m), el = mediaEl(v);
+  slot.replaceChildren(...(el ? [el] : []));
+  m.hidden = false; $('[data-close]', m).focus();
   return { ok: false };
 }
 function closeModals() {
@@ -105,7 +128,6 @@ const fail = (el, g) => { if (g.msg) showMsg(el, g.msg); };
 function combine(op, A, B, na = 'A', nb = 'B') {
   if (op === 'add') return { vec: A.map((x, i) => x + B[i]), steps: `${na} + ${nb}, entry by entry` };
   if (op === 'sub') return { vec: A.map((x, i) => x - B[i]), steps: `${na} − ${nb}, entry by entry` };
-  if (op === 'had') return { vec: A.map((x, i) => x * B[i]), steps: `${na} ⊙ ${nb}: element-wise (Hadamard) product` };
   const v = A.reduce((t, x, i) => t + x * B[i], 0);
   return { val: v, steps: A.map((x, i) => `${paren(x)}×${paren(B[i])}`).join(' + ') + ` = ${fmt(v)} (dot product gives one number)` };
 }
@@ -119,9 +141,9 @@ function evalExpr(nums, ops) { // × is done before + and −
   return o.reduce((r, op, i) => (op === '+' ? r + n[i + 1] : r - n[i + 1]), n[0]);
 }
 
-/* Chain of vectors/numbers: · and ⊙ first, then + and −, left to right */
+/* Chain of vectors/numbers: · first, then + and −, left to right */
 function apply(op, X, Y) {
-  if (!!X.vec !== !!Y.vec) throw new Error('A dot product gives one number, so it can’t be combined with a vector in the same chain. Use ⊙, or keep + / − between items of the same kind.');
+  if (!!X.vec !== !!Y.vec) throw new Error('A dot product gives one number, so it can’t be combined with a vector in the same chain. Keep + / − between items of the same kind.');
   if (X.vec) return combine(op, X.vec, Y.vec, X.name, Y.name);
   const a = X.val, b = Y.val, val = op === 'add' ? a + b : op === 'sub' ? a - b : a * b;
   return { val, steps: `${fmt(a)} ${SYM[op]} ${fmt(b)} = ${fmt(val)}` };
@@ -131,12 +153,12 @@ function evalChain(items, ops) {
     const st = [items[0]], rest = [];
     ops.forEach((op, i) => {
       const nx = items[i + 1];
-      if (op === 'dot' || op === 'had') { const p = st[st.length - 1], r = apply(op, p, nx); r.name = `(${p.name} ${SYM[op]} ${nx.name})`; st[st.length - 1] = r; }
+      if (op === 'dot') { const p = st[st.length - 1], r = apply(op, p, nx); r.name = `(${p.name} ${SYM[op]} ${nx.name})`; st[st.length - 1] = r; }
       else { rest.push(op); st.push(nx); }
     });
     let acc = st[0];
     rest.forEach((op, i) => { const nx = st[i + 1], r = apply(op, acc, nx); r.name = `(${acc.name} ${SYM[op]} ${nx.name})`; acc = r; });
-    if (items.length > 2) acc.steps = items.map((it, i) => it.name + (ops[i] ? ` ${SYM[ops[i]]} ` : '')).join('') + '  (· and ⊙ first, then + and −)';
+    if (items.length > 2) acc.steps = items.map((it, i) => it.name + (ops[i] ? ` ${SYM[ops[i]]} ` : '')).join('') + '  (· first, then + and −)';
     return acc;
   } catch (e) { return { error: e.message }; }
 }

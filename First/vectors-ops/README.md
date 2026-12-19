@@ -2,31 +2,28 @@
 
 ```
 vectors-ops/
-├── index.html        # HOME page (title + launchers, opens calculator in a new tab)
-├── calculator.html   # all 5 operations (mode chosen by URL hash)
-├── decor.js          # doodles + toggle (shared)
-├── styles.css        # theme, brackets, pills, modals, doodles
-├── script.js         # calculator logic
+├── index.html         HOME page (opens the calculator in a new tab)
+├── calculator.html    all 5 operations (mode chosen by URL hash)
+├── styles.css
+├── script.js          calculator logic
+├── decor.js           doodles + toggle
+├── errors.js          >>> EDIT THIS to customize the error pop-ups <<<
 ├── README.md
 └── assets/
-    ├── error-unequal.png   # placeholder: unequal lengths modal
-    └── error-empty.png     # placeholder: empty input modal
+    ├── error-unequal-1.png  -2.png  -3.png
+    └── error-empty-1.png    -2.png  -3.png
 ```
 
 ## Run
-Unzip, then double-click `index.html` (any modern browser). No build step.
-Fonts load from Google Fonts when online; Georgia is the offline fallback.
-Optional local server: `python3 -m http.server 8000` then open http://localhost:8000
+Unzip, then double-click `index.html`. No build step. Fonts need internet (Georgia is the fallback).
 
-## Swap the error media
-1. Image: overwrite `assets/error-unequal.png` / `assets/error-empty.png` (keep the names, square works best).
-2. Video: in `index.html`, find the `media-slot` of the modal and replace the `<img ...>` with
-   `<video src="assets/error-empty.mp4" autoplay loop muted playsinline></video>`.
-3. Message text lives in the same modal block (`.msg` and `.sub`).
-
-## Edit the home screen
-`index.html` → `<p class="group">BSIT 2-2N GROUP 3</p>`; a commented member-list example sits right below it.
+## Customize the error pop-ups (errors.js)
+- Each error has a list of variants; one is picked at random (never the same twice in a row).
+- Change `media` to any image (.png .jpg .gif .webp) or video (.mp4 .webm). Videos auto-play muted + loop.
+- Change `title`, `oops`, `message`, `sub` to change the text.
+- Add a variant by copying one `{ ... }` block; delete a block to remove it.
+- Easiest swap: overwrite the placeholder files in `assets/` using the same filenames.
 
 ## Notes
-- Sidebar items are indicator-only; switch operations with the dark Home/Back button, then pick from the home screen.
-- Doodles can be switched off with the "Doodles" button; they never receive pointer events.
+- Sidebar items are indicator-only; the Back button closes the tab (or goes to index.html).
+- Operations: Add, Subtract, Dot product (up to 6 vectors per operation).

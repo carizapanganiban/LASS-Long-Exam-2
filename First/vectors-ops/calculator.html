@@ -43,37 +43,27 @@
   </section>
 </main>
 
-<!-- ERROR MODAL 1: unequal lengths -->
+<!-- ERROR MODALS: text and image/video are filled in by script.js from errors.js (edit errors.js, not this block) -->
 <div class="modal" id="modal-unequal" role="alertdialog" aria-modal="true" aria-labelledby="mu-t" aria-describedby="mu-m" hidden>
   <div class="modal-card">
-    <h2 id="mu-t">Error!</h2><p class="oops">Ooops Ooops Ooops!</p>
-    <div class="media-slot">
-      <!-- SWAP MEDIA: replace assets/error-unequal.png, or replace the <img> below with e.g.
-           <video src="assets/error-unequal.mp4" autoplay loop muted playsinline></video> -->
-      <img src="assets/error-unequal.png" alt="Error illustration: vectors have different lengths">
-    </div>
-    <p class="msg" id="mu-m">Both vectors must have an equal number of element!</p>
-    <p class="sub">Hmm... let’s head back to basic vectors.</p>
+    <h2 class="m-title" id="mu-t">Error!</h2><p class="oops m-oops"></p>
+    <div class="media-slot m-media"></div>
+    <p class="msg m-msg" id="mu-m"></p><p class="sub m-sub"></p>
     <button type="button" class="back-pill" data-close>Back</button>
   </div>
 </div>
 
-<!-- ERROR MODAL 2: empty input -->
 <div class="modal" id="modal-empty" role="alertdialog" aria-modal="true" aria-labelledby="me-t" aria-describedby="me-m" hidden>
   <div class="modal-card">
-    <h2 id="me-t">Error!</h2><p class="oops">Ooops Ooops Ooops!</p>
-    <div class="media-slot">
-      <!-- SWAP MEDIA: replace assets/error-empty.png, or replace the <img> below with e.g.
-           <video src="assets/error-empty.mp4" autoplay loop muted playsinline></video> -->
-      <img src="assets/error-empty.png" alt="Error illustration: no input was given">
-    </div>
-    <p class="msg" id="me-m">There was no input!</p>
-    <p class="sub">Did Thanos erase it as well?</p>
+    <h2 class="m-title" id="me-t">Error!</h2><p class="oops m-oops"></p>
+    <div class="media-slot m-media"></div>
+    <p class="msg m-msg" id="me-m"></p><p class="sub m-sub"></p>
     <button type="button" class="back-pill" data-close>Back</button>
   </div>
 </div>
 
 <script src="decor.js"></script>
+<script src="errors.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
