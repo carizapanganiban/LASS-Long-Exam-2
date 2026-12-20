@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcu-Vector: Multi-Option Vector Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;1,700;1,900&family=Rozha+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-view="home">
+<div id="decor" aria-hidden="true"></div>
+<button type="button" id="decorToggle" class="toggle" aria-pressed="true">Doodles: on</button>
+<!-- Sidebar: indicator only. On the home page nothing is highlighted. -->
+<aside class="sidebar" id="sidebar" aria-label="Current operation (indicator only)">
+  <ul>
+    <li data-mode="basic" aria-disabled="true">Basic Operations</li>
+    <li data-mode="scalar" aria-disabled="true">Scalar Multiplication</li>
+    <li data-mode="scalarops" aria-disabled="true">Scalar Multiplication with Basic Operations</li>
+    <li data-mode="norm" aria-disabled="true">Vector Norms</li>
+    <li data-mode="normops" aria-disabled="true">Vector Norms with Basic Operations</li>
+  </ul>
+</aside>
+<main>
+  <!-- Each launcher opens the calculator page in a NEW TAB. To open in the same tab, delete target="_blank". -->
+  <!-- HOME -->
+  <section class="view home" id="view-home" tabindex="-1">
+    <div class="window">
+      <div class="win-bar" aria-hidden="true"><span>_</span><span>&#9633;</span><span>&times;</span></div>
+      <div class="win-addr" aria-hidden="true"><span>&larr;</span><span>&rarr;</span><div class="addr">&#9906;</div><span>&#8635;</span><span>&#9776;</span></div>
+      <div class="win-body">
+        <p class="group">BSIT 2-2N GROUP 3</p>
+        <!-- <ul class="members"><li>AMAZAN, WYLL ANDRE C.</li><li>GALDO, LUISA MARIE C.</li></ul><li>MANZANO, HANNA D.</li><li>PANGANIBAN, CARIZA MAE D.
+</li><li>PEÑAFIEL, VAED YESHUA N.</li><li>SORE, KHURT DANIEL V.</li></ul> -->
+        <h2 class="hero">CALCU-VECTOR:</h2>
+        <h2 class="subtitle">Multi-Option Vector Calculator</h2>
+        <nav class="launchers" aria-label="Choose an operation">
+          <a class="launch" href="calculator.html#basic" target="_blank">Basic Operations</a>
+          <a class="launch" href="calculator.html#scalar" target="_blank">Scalar Multiplication</a>
+          <a class="launch" href="calculator.html#scalarops" target="_blank">Scalar Multiplication with Basic Operations</a>
+          <a class="launch" href="calculator.html#norm" target="_blank">Vector Norms</a>
+          <a class="launch" href="calculator.html#normops" target="_blank">Vector Norms with Basic Operations</a>
+        </nav>
+        <div class="quarter" aria-hidden="true"></div>
+        <svg class="pyramid" viewBox="0 0 120 120" aria-hidden="true"><polygon points="60,4 8,92 70,112" fill="#9fcbe6" stroke="#222" stroke-width="2"/><polygon points="60,4 70,112 114,84" fill="#c7e6f7" stroke="#222" stroke-width="2"/><polyline points="8,92 52,78 114,84" fill="none" stroke="#222" stroke-dasharray="4 3"/></svg>
+      </div>
+    </div>
+  </section>
+
+</main>
+<script src="decor.js"></script>
+</body>
+</html>
