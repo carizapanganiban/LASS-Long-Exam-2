@@ -7,7 +7,7 @@ vectors-ops/
 ├── styles.css
 ├── script.js          calculator logic
 ├── decor.js           doodles + toggle
-├── errors.js          >>> EDIT THIS to customize the error pop-ups <<<
+├── errors.js          
 ├── README.md
 └── assets/
     ├── error-unequal-1.png  -2.png  -3.png
