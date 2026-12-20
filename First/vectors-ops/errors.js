@@ -21,30 +21,30 @@ window.ERROR_VARIANTS = {
     { media: 'assets/error-unequal-1.png', alt: 'Unequal vectors, variant 1',
       title: 'Error!', oops: 'Ooops Ooops Ooops!',
       message: 'Both vectors must have an equal number of element!',
-      sub: 'Hmm... let’s head back to basic vectors.' },
+      sub: 'M3dj0 n4guluh4n 4k0 4n4k..' },
     { media: 'assets/error-unequal-2.png', alt: 'Unequal vectors, variant 2',
-      title: 'Error!', oops: 'Sizes don’t match!',
+      title: 'Error!', oops: 'ENGGKKK!!',
       message: 'These vectors are not the same size.',
-      sub: 'Add or remove rows until they have the same number of elements.' },
-    { media: 'assets/error-unequal-3.png', alt: 'Unequal vectors, variant 3',
-      title: 'Error!', oops: 'Dimension mismatch!',
+      sub: 'So hindi ka pantay because..?' },
+    { media: 'assets/error-unequal-3.gif', alt: 'Unequal vectors, variant 3',
+      title: 'Error!', oops: 'Me pag may sumama na di ko kilala:',
       message: 'Vectors can only work together if they have equal elements.',
-      sub: 'Check the Rows buttons and try again.' }
+      sub: 'im so freaking iskerd...' }
   ],
 
   /* Nothing was typed in (all cells, or some cells, are empty) */
   empty: [
     { media: 'assets/error-empty-1.png', alt: 'No input, variant 1',
-      title: 'Error!', oops: 'Ooops Ooops Ooops!',
+      title: 'Error!', oops: 'Nothing here...',
       message: 'There was no input!',
       sub: 'Did Thanos erase it as well?' },
     { media: 'assets/error-empty-2.png', alt: 'No input, variant 2',
-      title: 'Error!', oops: 'Nothing here...',
+      title: 'Error!', oops: 'Ooops Ooops Ooops!',
       message: 'There is nothing to calculate yet!',
-      sub: 'The cells are empty. Did the numbers just vanish?' },
-    { media: 'assets/error-empty-3.png', alt: 'No input, variant 3',
-      title: 'Error!', oops: 'Empty cells!',
+      sub: 'Jane andito ka pa ba?' },
+    { media: 'assets/error-empty-3.gif', alt: 'No input, variant 3',
+      title: 'Error!', oops: 'ENGGKKK!!',
       message: 'Please fill in every cell first.',
-      sub: 'Type a number in each box, then press CALCULATE!' }
+      sub: 'MAY ELEMENTS BA SA BOX!?' }
   ]
 };
